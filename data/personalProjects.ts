@@ -5,6 +5,12 @@ export interface Project {
   index: string;
   type: "WEB APP" | "MOBILE APP" | "DESIGN" | "AI APP & FULL STACK" | "Landing Page" | "PORTFOLIO" | "API";
   title: string;
+  displayTitle?: string;
+  summaryTh: string;
+  challenge: string;
+  approach: string;
+  outcome: string;
+  captions: string[];
   role: string;
   description: string;
   date: string;
@@ -17,7 +23,6 @@ export interface Project {
   githubUrlNodePullData?: string;
   demoUrl?: string;
   colorScheme: ColorScheme;
-  featured?: boolean;
 }
 
 export const projects: Project[] = [
@@ -26,10 +31,15 @@ export const projects: Project[] = [
     index: "01",
     type: "AI APP & FULL STACK",
     title: "Chatbot AI with RAG",
+    summaryTh: "ค้นหาสินค้าด้วยแชตภาษาไทยและอังกฤษ",
+    challenge: "ทำให้ผู้ซื้อค้นของด้วยคำถามทั่วไปได้",
+    approach: "สร้างดัชนีสินค้าและเชื่อม Gemini กับระบบ RAG พร้อมสตรีมคำตอบและแสดงแหล่งอ้างอิง",
+    outcome: "ค้นได้จาก 100 สินค้าใน 15 หมวด และเก็บประวัติในเบราว์เซอร์",
+    captions: ["เริ่มบทสนทนา", "แนะนำโน้ตบุ๊กตามงบพร้อมแหล่งข้อมูล", "ข้อมูลสินค้าและคะแนนความคล้ายคลึง", "แนะนำสินค้าตามเงื่อนไขราคา", "การตอบกลับเมื่อคำค้นไม่ตรงกับสินค้า", "ตัวอย่างคำถามเมื่อไม่พบสินค้า", "แผงอัปโหลดและรายการสินค้า", "รูปแบบไฟล์ JSON สำหรับนำเข้า", "ค้นหาในฐานข้อมูลสินค้า"],
     role: "Full Stack Developer",
     description: "Shopee AI Shopping Assistant chatbot using RAG (Retrieval-Augmented Generation) with pre-computed embedding architecture. Uses Google gemini-embedding-001 at build-time for instant availability, cosine similarity product search, real-time SSE streaming via gemini-2.5-flash-lite, drag-and-drop JSON knowledge base uploads, chat history in IndexedDB, source attribution with similarity scores, and 100 products across 15 categories with Thai/English support.",
     date: "5 days",
-    image: "/project/ChatbotRAG1.png",
+    image: "/project/ChatbotRAG3.png",
     slideImages: [
       "/project/ChatbotRAG1.png",
       // "/project/ChatbotRAG2.png",
@@ -46,13 +56,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_Chatbot_AI_with_RAG",
     demoUrl: "https://chatbot-ai-with-sell-products.vercel.app/",
     colorScheme: "cyan",
-    featured: true
   },
   {
     id: "job-matching-ai",
     index: "02",
     type: "AI APP & FULL STACK",
     title: "Job Matching AI",
+    summaryTh: "จับคู่ทักษะในเรซูเม่กับตำแหน่งงาน",
+    challenge: "ช่วยผู้สมัครคัดงานที่ตรงกับประสบการณ์",
+    approach: "อ่านข้อมูลจากเรซูเม่แล้วค้นหางานด้วยเวกเตอร์และ RAG",
+    outcome: "ผู้สมัครตรวจทักษะที่ระบบพบและเปิดรายละเอียดงานที่ตรงกันได้",
+    captions: ["อัปโหลดเรซูเม่", "สถานะการอ่านเอกสาร", "ทักษะที่ตรวจพบ", "รายการงานที่จับคู่", "รายละเอียดทักษะ", "ค้นหาตำแหน่งงาน", "ประกาศงานฉบับเต็ม"],
     role: "Full Stack Developer",
     description: "AI-powered job matching application that helps job seekers find ideal roles by analyzing resumes and matching them with relevant job opportunities using RAG and vector search technology.",
     date: "5 days",
@@ -71,13 +85,17 @@ export const projects: Project[] = [
     githubUrlNodePullData: "https://github.com/unikonkon/nodeJS_JobThai_Scraper",
     demoUrl: "https://jobmatchingai.vercel.app/",
     colorScheme: "indigo",
-    featured: true
   },
   {
     id: "sellwork",
     index: "03",
     type: "AI APP & FULL STACK",
     title: "SellWork",
+    summaryTh: "พื้นที่จับคู่ฟรีแลนซ์กับผู้ว่าจ้างด้วย AI",
+    challenge: "รวมการหางานและจัดการโครงการไว้ด้วยกัน",
+    approach: "พัฒนาการจับคู่ด้วย AI การจัดการงาน และเชื่อมการชำระเงิน",
+    outcome: "ติดตามงานตั้งแต่ค้นหาไปถึงการส่งมอบได้ในแพลตฟอร์มเดียว",
+    captions: ["หน้าแนะนำบริการ", "เลือกสีและรูปแบบ", "แบบฟอร์มสร้างเว็บไซต์", "ตัวอย่างหน้าจอ", "การตั้งค่าและตัวอย่าง", "เครื่องมือเลือกสี", "การจัดกลุ่มข้อมูล", "รายละเอียดส่วนที่เลือก", "การตั้งค่าหน้าเว็บ"],
     role: "Full Stack Developer",
     description: "AI-powered work selling platform that connects freelancers with clients. Features intelligent job matching, project management, and seamless payment integration.",
     date: "7 days",
@@ -97,13 +115,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_SellWork",
     demoUrl: "https://banana-work-web1.vercel.app",
     colorScheme: "purple",
-    featured: true
   },
   {
     id: "bot-crypto-trading-indicator",
     index: "04",
     type: "AI APP & FULL STACK",
     title: "Bot Crypto Trading Indicator",
+    summaryTh: "ทดสอบกลยุทธ์ย้อนหลังด้วยข้อมูลจาก Binance",
+    challenge: "เปรียบเทียบสัญญาณจากข้อมูลหลายช่วงเวลา",
+    approach: "เชื่อมข้อมูลราคา สร้างกราฟแท่งเทียน และระบบทดสอบย้อนหลัง",
+    outcome: "สำรวจข้อมูล 20 สกุลเงินและทดสอบได้ 10 กลยุทธ์",
+    captions: ["กราฟราคา", "สรุปผลย้อนหลัง", "รายละเอียดกลยุทธ์", "ตารางผลการทดสอบ", "การเชื่อมต่อ API", "รายการราคา", "แบบฟอร์มซื้อ", "แบบฟอร์มขาย", "รายการคำสั่ง", "ประวัติคำสั่ง", "ตั้งค่าการทำงาน", "กราฟแบบสด", "ตารางข้อมูลตลาด", "ตัวเลือกการทำงาน"],
     role: "Full Stack Developer",
     description: "Comprehensive crypto signal analysis and live trading platform integrating Binance API. Features 20 popular cryptocurrencies, a backtesting engine with 10 trading strategies, multi-timeframe analysis (1s–1mo), TradingView Lightweight Charts (candles, volume, overlays), order management (market/limit, position tracking, cancellation), and an IP whitelist helper for Binance API setup.",
     date: "6 days",
@@ -128,13 +150,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_Bot_Crypto_trading-indicator",
     demoUrl: "https://livetrading-indicator.vercel.app/",
     colorScheme: "yellow",
-    featured: true
   },
   {
     id: "crypto-news",
     index: "05",
     type: "AI APP & FULL STACK",
     title: "Crypto News Analysis",
+    summaryTh: "รวมข่าวคริปโตและสรุปกระแสข่าวด้วย Gemini",
+    challenge: "อ่านข่าวจากหลายแหล่งในที่เดียว",
+    approach: "ดึงข้อมูลผ่าน RSS และใช้ Gemini วิเคราะห์โทนข่าวกับกระแสความสนใจ",
+    outcome: "ดูข่าวล่าสุดพร้อมคะแนนและภาพรวมตลาดได้",
+    captions: ["หน้าแนะนำ", "เข้าสู่ระบบ", "แดชบอร์ดข่าว", "สรุปตัวเลขและบทความ", "วิเคราะห์ข่าวด้วย AI", "รายการบทความ", "ภาพรวมตลาด", "ผลการวิเคราะห์"],
     role: "Full Stack Developer",
     description: "AI-powered crypto news aggregator with sentiment analysis and trending score using Google Gemini API. Real-time updates with RSS feeds from major crypto news sources.",
     date: "6 days",
@@ -153,13 +179,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_Crypto_News_Aggregator",
     demoUrl: "https://crypto-news-aggregator-alpha.vercel.app/",
     colorScheme: "orange",
-    featured: true
   },
   {
     id: "mobile-ceas-flow",
     index: "06",
     type: "AI APP & FULL STACK",
     title: "Web App - Mobile CEAS Flow",
+    summaryTh: "บันทึกค่าใช้จ่ายและวางงบได้แม้ออฟไลน์",
+    challenge: "ติดตามงบรายเดือนบนมือถือ",
+    approach: "สร้าง PWA พร้อมเครื่องคิดเลข กราฟ และการวิเคราะห์ด้วย Gemini",
+    outcome: "ตั้งงบแบบ 50/30/20 และนำเข้าหรือส่งออกไฟล์ Excel ได้",
+    captions: ["รายการเดินบัญชี", "เพิ่มรายจ่าย", "เพิ่มรายรับ", "เลือกหมวด", "สรุปค่าใช้จ่าย", "ยอดคงเหลือแต่ละกระเป๋า", "ผลวิเคราะห์สุขภาพการเงินด้วย AI", "สัดส่วนงบและการออม", "แผนปฏิบัติ 3 เดือน", "เปลี่ยนธีม", "ส่งออกและนำเข้าไฟล์ Excel", "พื้นที่จัดเก็บข้อมูลในเครื่อง"],
     role: "Full Stack Developer",
     description: "Personal finance tracker PWA with AI-powered analysis using Google Gemini. Features embedded calculator, spending analytics with Chart.js, 50/30/20 budget rule, Excel import/export, and offline support via Service Worker.",
     date: "7 days",
@@ -182,13 +212,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_Use_mobile-ceas-flow-FixTest",
     demoUrl: "https://price-ceas-flow.vercel.app",
     colorScheme: "green",
-    featured: true
   },
   {
     id: "web-record",
     index: "07",
     type: "AI APP & FULL STACK",
     title: "WebRecord Sound App",
+    summaryTh: "อัดเสียงและเก็บไฟล์ไว้ในเบราว์เซอร์",
+    challenge: "เก็บเสียงไว้ในเครื่องของผู้ใช้",
+    approach: "พัฒนาหน้าบันทึกเสียงและจัดเก็บใน IndexedDB พร้อมเชื่อม Firebase Auth",
+    outcome: "บันทึก อัปโหลด และเปิดรายการเสียงเดิมได้",
+    captions: ["เข้าสู่ระบบ", "คลังเสียง", "บันทึกเสียง", "อัปโหลดไฟล์", "คลื่นเสียง", "ตั้งค่าภาษาและคุณภาพเสียง"],
     role: "Full Stack Developer",
     description: "Browser-based audio recording with IndexedDB storage, Firebase auth, and privacy-first approach.",
     date: "7 days",
@@ -205,13 +239,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/React_WebRecord",
     demoUrl: "https://voice-record-phi.vercel.app/",
     colorScheme: "blue",
-    featured: true
   },
   {
     id: "web-planning",
     index: "08",
     type: "AI APP & FULL STACK",
     title: "WEB Planning Generator",
+    summaryTh: "สร้างเอกสารและแผนผังเว็บไซต์จากบรีฟ",
+    challenge: "เปลี่ยนโจทย์เบื้องต้นเป็นแผนงานที่ทีมอ่านได้",
+    approach: "ออกแบบฟอร์มสี่ขั้นตอน เชื่อม Gemini และสร้างแผนภาพ Mermaid",
+    outcome: "ได้แผนผังเว็บและเอกสารที่ส่งออกเป็น PDF หรือ Word ได้",
+    captions: ["หน้าเริ่มต้น", "เลือกประเภทเว็บไซต์", "ระบุความต้องการ", "สรุปข้อมูลโครงการ", "เลือกรูปแบบงาน", "รายละเอียดเว็บไซต์", "แผนผังขั้นตอน", "โครงสร้างแผนผัง"],
     role: "Front-End Developer",
     description: "AI-powered website planning tool that generates project discovery documents and website flowcharts using Google Gemini API. Features 4-step wizard, export to PDF/Word, and Mermaid diagram generation.",
     date: "6 days",
@@ -230,13 +268,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_WEB_Planning_Generator",
     demoUrl: "https://next-js-web-planning-generator.vercel.app",
     colorScheme: "purple",
-    featured: true
   },
   {
     id: "crypto-sentiment",
     index: "09",
     type: "AI APP & FULL STACK",
     title: "Crypto Sentiment Analysis",
+    summaryTh: "จำแนกโทนข่าวคริปโตจากหลายแหล่ง",
+    challenge: "เปรียบเทียบความเห็นในข่าวคริปโต",
+    approach: "เชื่อม RSS กับ Gemini และแสดงผลแยกตามบทความ",
+    outcome: "อ่านข่าวต้นทางควบคู่กับผลวิเคราะห์ได้",
+    captions: ["หน้ารวมข่าว", "ตัวกรอง", "ตั้งค่าการแสดงผล", "การ์ดบทความ", "สรุปบทความ", "ป้ายจำแนกเหตุการณ์", "ข้อมูลสำคัญในข่าว", "รายละเอียดผลลัพธ์", "บทวิเคราะห์ฉบับเต็ม", "คะแนนและประเภทข่าว", "สรุปผล", "บันทึกการทำงานของระบบ"],
     role: "Full Stack Developer",
     description: "Analyze the sentiment of cryptocurrencies using AI Gemini API to make better investment decisions. Updates with RSS feeds from major crypto news sources.",
     date: "5 days",
@@ -260,13 +302,17 @@ export const projects: Project[] = [
     githubUrlBackend: "https://github.com/unikonkon/BackEnd_NestJS_CryptoSentimentAnalysis",
     demoUrl: "https://crypto-sentiment-analysis-ten.vercel.app/",
     colorScheme: "orangeLight",
-    featured: true
   },
   {
     id: "crypto-tracker",
     index: "10",
     type: "WEB APP",
     title: "CryptoTracker",
+    summaryTh: "ติดตามราคาและกราฟย้อนหลัง 7 วัน",
+    challenge: "เปรียบเทียบข้อมูลเหรียญในหน้าเดียว",
+    approach: "จัดหมวดหมู่ เพิ่มช่องค้นหาและกราฟราคา",
+    outcome: "ค้นหาเหรียญและดูความเปลี่ยนแปลงรายสัปดาห์ได้",
+    captions: ["รายการเหรียญและราคา"],
     role: "Front-End Developer",
     description: "Modern cryptocurrency tracking with categorized views, search functionality, and 7-day price charts.",
     date: "2 days",
@@ -275,13 +321,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_CryptoTracker",
     demoUrl: "https://crypto-tracker-drab-eta.vercel.app/",
     colorScheme: "yellow",
-    featured: true
   },
   {
     id: "html-fetcher",
     index: "11",
     type: "WEB APP",
     title: "HTML Fetcher",
+    summaryTh: "ดึงและดูโครงสร้าง HTML จาก URL",
+    challenge: "ตรวจเนื้อหาหน้าเว็บจากที่อยู่เว็บ",
+    approach: "พัฒนาฟอร์มรับ URL และส่วนแสดงผล HTML ด้วย Next.js",
+    outcome: "อ่านโค้ดที่ดึงมาในเบราว์เซอร์ได้",
+    captions: ["กรอกที่อยู่เว็บ", "ผลลัพธ์ HTML", "รายละเอียดซอร์สโค้ด"],
     role: "Front-End Developer",
     description: "Web application for fetching and processing HTML content from URLs. Built with Next.js and TypeScript for efficient web scraping and content extraction.",
     date: "5 hours",
@@ -295,13 +345,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_HTML_Fetcher",
     demoUrl: "https://html-fetcher-blush.vercel.app/",
     colorScheme: "blue",
-    featured: true
   },
   {
     id: "text-to-speech-app",
     index: "12",
     type: "WEB APP",
     title: "🗣️ Text-to-Speech App",
+    displayTitle: "Text-to-Speech App",
+    summaryTh: "อ่านข้อความหลายภาษาด้วยเสียงที่เลือก",
+    challenge: "ฟังข้อความในเบราว์เซอร์",
+    approach: "เชื่อม Web Speech API กับช่องกรอกข้อความและตัวเลือกเสียง",
+    outcome: "สลับภาษาและเสียงสำหรับอ่านข้อความได้",
+    captions: ["เลือกเสียงและเล่นข้อความ"],
     role: "Front-End Developer",
     description: "Web application for text-to-speech conversion with voice selection and multi-language support.",
     date: "10 hours",
@@ -310,13 +365,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_Text-to-Speech-App",
     demoUrl: "https://text-to-speech-app-kappa.vercel.app/",
     colorScheme: "green",
-    featured: true
   },
   {
     id: "pythaitts-app",
     index: "13",
     type: "AI APP & FULL STACK",
     title: "🇹🇭 PyThaiTTS App",
+    displayTitle: "PyThaiTTS App",
+    summaryTh: "แปลงข้อความไทยเป็นเสียงด้วย PyThaiTTS",
+    challenge: "สร้างเสียงพูดภาษาไทยจากข้อความ",
+    approach: "เชื่อมหน้า Next.js กับ FastAPI และ PyThaiTTS",
+    outcome: "พิมพ์ข้อความและเปิดฟังเสียงที่สร้างได้ในหน้าเดียว",
+    captions: ["ข้อความภาษาไทยและเครื่องเล่นเสียง"],
     role: "Full Stack Developer",
     description: "Full-stack Thai text-to-speech with FastAPI backend and PyThaiTTS integration.",
     date: "1 days",
@@ -324,13 +384,18 @@ export const projects: Project[] = [
     technologies: ["Next.js", "FastAPI", "Python", "PyThaiTTS"],
     githubUrl: "https://github.com/unikonkon/NextJS_Text-to-Speech-for-PyThaiTTS",
     colorScheme: "purple",
-    featured: true
   },
   {
     id: "portfolio-v1",
     index: "14",
     type: "PORTFOLIO",
     title: "💼 Portfolio V1",
+    displayTitle: "Portfolio V1",
+    summaryTh: "พอร์ตโฟลิโอโทนสว่างพร้อมภาพบุคคล",
+    challenge: "แนะนำตัวด้วยเนื้อหาที่เรียบง่าย",
+    approach: "จัดวางรูปและเรื่องราวในหน้าแบบ responsive",
+    outcome: "อ่านประวัติได้ทั้งมือถือและเดสก์ท็อป",
+    captions: ["ประวัติและรูปบุคคล"],
     role: "Front-End Developer",
     description: "Clean and minimalist portfolio website with responsive design principles.",
     date: "4 days",
@@ -339,13 +404,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJs_WebProtfolio",
     demoUrl: "https://faradaybanana.vercel.app/",
     colorScheme: "indigo",
-    featured: true
   },
   {
     id: "portfolio-v2",
     index: "15",
     type: "PORTFOLIO",
     title: "💼 Portfolio V2",
+    displayTitle: "Portfolio V2",
+    summaryTh: "พอร์ตโฟลิโอธีมอวกาศพร้อมการ์ดโค้ด",
+    challenge: "สื่อบทบาทนักพัฒนาผ่านงานภาพ",
+    approach: "จัดหัวเรื่องคู่กับตัวอย่างโค้ดและดาวเคราะห์",
+    outcome: "หน้าแนะนำปรับตามความกว้างจอได้",
+    captions: ["หน้าแนะนำและดาวเคราะห์"],
     role: "Front-End Developer",
     description: "Clean and minimalist portfolio website with responsive design principles.",
     date: "5 days",
@@ -354,13 +424,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_PortfolioWeb_V2",
     demoUrl: "https://bananafaradayport.vercel.app/",
     colorScheme: "indigo",
-    featured: true
   },
   {
     id: "portfolio-v3",
     index: "16",
     type: "PORTFOLIO",
     title: "💼 Portfolio V3",
+    displayTitle: "Portfolio V3",
+    summaryTh: "เล่าประวัติด้วยแกลเลอรีภาพซ้อนกัน",
+    challenge: "เชื่อมเรื่องราวส่วนตัวกับภาพถ่าย",
+    approach: "จัดวางภาพซ้อนและข้อความบนพื้นมืด",
+    outcome: "แสดงข้อมูลและภาพประกอบได้ในหลายขนาดจอ",
+    captions: ["ภาพซ้อนคู่กับประวัติ"],
     role: "Front-End Developer",
     description: "Clean and minimalist portfolio website with responsive design principles.",
     date: "5 days",
@@ -369,13 +444,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_PortfolioWeb_ModernMinimalist_Programmer",
     demoUrl: "https://bananafaradayport2.vercel.app/",
     colorScheme: "indigo",
-    featured: true
   },
   {
     id: "portfolio-v4",
     index: "17",
     type: "PORTFOLIO",
     title: "💼 Portfolio V4",
+    displayTitle: "Portfolio V4",
+    summaryTh: "พอร์ตโฟลิโอธีมเทอร์มินัลพร้อม GSAP",
+    challenge: "เล่าเรื่องนักพัฒนาผ่านบรรยากาศการเขียนโค้ด",
+    approach: "สร้างหน้า Next.js ด้วย Tailwind CSS และการเคลื่อนไหวตามการเลื่อน",
+    outcome: "ได้หน้าแนะนำพร้อมภาพบุคคลและองค์ประกอบแบบเทอร์มินัล",
+    captions: ["ชื่อและภาพบนหน้าแรก"],
     role: "Front-End Developer",
     description: "Dark developer-themed portfolio with a terminal-style hero, code-snippet accents and GSAP/Motion scroll animations, built on Next.js and TailwindCSS.",
     date: "5 days",
@@ -384,13 +464,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_PortfolioWeb_V3",
     demoUrl: "https://portfolio-web-v4.vercel.app/",
     colorScheme: "purple",
-    featured: true
   },
   {
     id: "portfolio-modern-programmer",
     index: "18",
     type: "PORTFOLIO",
     title: "💼 Portfolio Modern Programmer",
+    displayTitle: "Portfolio Modern Programmer",
+    summaryTh: "แนะนำตัวในรูปแบบหน้าต่างเขียนโค้ด",
+    challenge: "นำเสนอตัวตนในภาษาที่นักพัฒนาคุ้นเคย",
+    approach: "ออกแบบกรอบโค้ดและปุ่มดูผลงาน",
+    outcome: "เข้าสู่รายการงานได้จากส่วนแนะนำตัว",
+    captions: ["กรอบโค้ดและปุ่มดูงาน"],
     role: "Front-End Developer",
     description: "Clean and minimalist portfolio website with responsive design principles.",
     date: "1 days",
@@ -399,13 +484,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_PortfolioWeb_Modern_Programmer_GSAP",
     demoUrl: "https://portfolio-web-modern-programmer-gsa.vercel.app/",
     colorScheme: "indigo",
-    featured: true
   },
   {
     id: "portfolio-programmer-space",
     index: "19",
     type: "PORTFOLIO",
     title: "💼 Portfolio Programmer Space",
+    displayTitle: "Portfolio Programmer Space",
+    summaryTh: "พอร์ตโฟลิโอท่ามกลางท้องฟ้าและดวงดาว",
+    challenge: "สร้างบรรยากาศอวกาศให้หน้าแนะนำ",
+    approach: "ออกแบบพื้นหลังดวงดาวและหน้าต่างโค้ด",
+    outcome: "เข้าถึงประวัติและทางลัดจากหน้าแรกได้",
+    captions: ["หน้าต่างโค้ดในอวกาศ"],
     role: "Front-End Developer",
     description: "Clean and minimalist portfolio website with responsive design principles.",
     date: "1 days",
@@ -414,13 +504,18 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_PortfolioWeb_Modern_Programmer_Space",
     demoUrl: "https://portfolio-web-modern-programmer-spa.vercel.app/",
     colorScheme: "indigo",
-    featured: true
   },
   {
     id: "portfolio-greek-roman",
     index: "20",
     type: "PORTFOLIO",
     title: "💼 Portfolio Greek Roman",
+    displayTitle: "Portfolio Greek Roman",
+    summaryTh: "ผสานตัวอักษรคลาสสิกกับธีมโปรแกรมเมอร์",
+    challenge: "ทดลองผสมสไตล์คลาสสิกกับงานดิจิทัล",
+    approach: "วางชื่อขนาดใหญ่คู่กับตัวอย่างโค้ดบนพื้นสีอ่อน",
+    outcome: "ได้พอร์ตโฟลิโอที่ปรับตามหน้าจอ",
+    captions: ["หัวเรื่องและตัวอย่างโค้ด"],
     role: "Front-End Developer",
     description: "Clean and minimalist portfolio website with responsive design principles.",
     date: "1 days",
@@ -429,13 +524,17 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/unikonkon/NextJS_PortfolioWeb_Modern_Programmer_GreekRoman",
     demoUrl: "https://portfolio-web-modern-programmer-gre.vercel.app/",
     colorScheme: "indigo",
-    featured: true
   },
   {
     id: "nestjs-jwt-auth",
     index: "21",
     type: "API",
     title: "NestJS JWT Authentication",
+    summaryTh: "จัดการการเข้าสู่ระบบและสิทธิ์ด้วย NestJS",
+    challenge: "กำหนดสิทธิ์การเข้าถึง API ตามหน้าที่",
+    approach: "สร้างระบบ JWT พร้อม refresh token, bcrypt และจำกัดจำนวนคำขอ",
+    outcome: "รองรับสิทธิ์ตั้งแต่ผู้ใช้ทั่วไปจนถึงผู้ดูแลระบบสูงสุด",
+    captions: [],
     role: "Backend Developer",
     description: "Secure NestJS backend API with production-ready JWT authentication and authorization. Features role-based access control (USER, ADMIN, MODERATOR, SUPER_ADMIN), refresh tokens, bcrypt password hashing, rate limiting, and comprehensive security middleware.",
     date: "6 days",
@@ -443,7 +542,6 @@ export const projects: Project[] = [
     technologies: ["NestJS", "TypeScript", "JWT", "bcrypt", "Helmet", "class-validator", "PostgreSQL"],
     githubUrl: "https://github.com/unikonkon/BackEnd_NestJS_JWT_Authentication-Authorization",
     colorScheme: "red",
-    featured: true
   },
 
   {
@@ -451,6 +549,11 @@ export const projects: Project[] = [
     index: "22",
     type: "API",
     title: "NestJS Crypto Sentiment Analysis API",
+    summaryTh: "API รวบรวมข่าวและวิเคราะห์เหตุการณ์ด้วย AI",
+    challenge: "แยกเหตุการณ์สำคัญจากข่าวจำนวนมาก",
+    approach: "เชื่อม RSS, Gemini และฐานข้อมูล Supabase ผ่าน NestJS",
+    outcome: "จัดหมวดเหตุการณ์และเรียกผลวิเคราะห์ผ่าน REST API พร้อมเอกสารได้",
+    captions: [],
     role: "Backend Developer",
     description: "Production-ready NestJS backend API for cryptocurrency sentiment analysis. Features AI-powered sentiment analysis using Gemini API, event classification, trading signal generation, and article management with CoinDesk RSS feed integration. Built with modular architecture and comprehensive API documentation.",
     date: "5 days",
@@ -458,7 +561,6 @@ export const projects: Project[] = [
     technologies: ["NestJS", "TypeScript", "Gemini AI", "Supabase", "RSS Parser", "REST API", "class-validator"],
     githubUrl: "https://github.com/unikonkon/BackEnd_NestJS_CryptoSentimentAnalysis",
     colorScheme: "orange",
-    featured: true
   },
 
   {
@@ -466,6 +568,11 @@ export const projects: Project[] = [
     index: "23",
     type: "Landing Page",
     title: "Coffee Seeds Landing Page",
+    summaryTh: "หน้าร้านกาแฟพร้อมคอลเลกชันเมล็ดกาแฟ",
+    challenge: "ทำให้ผู้ชมสำรวจเมล็ดกาแฟแต่ละชนิดได้ง่าย",
+    approach: "ออกแบบหน้าร้าน แกลเลอรี และการเคลื่อนไหว",
+    outcome: "เปิดดูข้อมูลของสินค้าแต่ละชนิดได้จากคอลเลกชัน",
+    captions: ["หน้าแบรนด์กาแฟ", "คอลเลกชันเมล็ดกาแฟ", "รายละเอียดสินค้า"],
     role: "Front-End Developer",
     description: "Beautiful and modern landing page for premium coffee brand. Features elegant design, product showcase, and smooth animations.",
     date: "3 days",
@@ -478,13 +585,17 @@ export const projects: Project[] = [
     technologies: ["Next.js", "TypeScript", "TailwindCSS"],
     demoUrl: "https://coffee-seeds.vercel.app/",
     colorScheme: "orange",
-    featured: true
   },
   {
     id: "products-ai-landing",
     index: "24",
     type: "Landing Page",
     title: "Products AI Landing Page",
+    summaryTh: "หน้าแนะนำผลิตภัณฑ์ AI พร้อมฟอร์มติดต่อ",
+    challenge: "อธิบายผลิตภัณฑ์ AI ให้เข้าใจเร็ว",
+    approach: "จัดส่วนแนะนำ ฟีเจอร์ และแบบฟอร์มให้ปรับตามหน้าจอ",
+    outcome: "ผู้ชมสำรวจความสามารถและไปส่วนติดต่อได้ในหน้าเดียว",
+    captions: ["ภาพรวมผลิตภัณฑ์", "คุณสมบัติ", "แบบฟอร์มติดต่อ"],
     role: "Front-End Developer",
     description: "Modern landing page for AI-powered products platform. Showcases AI features with interactive elements and responsive design.",
     date: "3 days",
@@ -497,17 +608,22 @@ export const projects: Project[] = [
     technologies: ["Next.js", "TypeScript", "TailwindCSS", "AI Integration"],
     demoUrl: "https://products-ai.vercel.app/",
     colorScheme: "cyan",
-    featured: true
   },
   {
     id: "money-maow-pay-flow",
     index: "25",
     type: "MOBILE APP",
     title: "🐱💰 Money Maow (แมวมันนี่)",
+    displayTitle: "Money Maow (แมวมันนี่)",
+    summaryTh: "จัดงบและติดตามเงินหลายกระเป๋าบนมือถือ",
+    challenge: "ดูรายรับรายจ่ายของหลายบัญชีร่วมกัน",
+    approach: "สร้างแอปด้วย Expo, React Native และ SQLite พร้อมกราฟและการวิเคราะห์ด้วย Gemini",
+    outcome: "ตั้งงบ รับการแจ้งเตือน และส่งออก Excel บน Android, iOS และเว็บได้",
+    captions: ["หน้าเริ่มต้น", "ภาพรวมบัญชี", "กรอกรายจ่าย", "กรอกรายรับ", "จัดการหมวดหมู่", "กราฟรายจ่าย", "กราฟยอดคงเหลือ", "ปฏิทินรายรับแยกตามหมวด", "ปฏิทินรายการทั้งหมด", "เทียบรายจ่ายระหว่างเดือน", "แพ็กเกจ Premium", "วิเคราะห์การใช้จ่ายด้วย AI", "ส่งออกและนำเข้าข้อมูล", "เลือกธีมและตัวละคร", "แจ้งเตือนงบรายวันและรายเดือน", "ตั้งค่าการล็อกและจัดการกระเป๋าเงิน"],
     role: "Mobile Developer",
     description: "Mobile expense and income tracking app built with Expo and React Native for Android, iOS, and Web. Features multi-wallet management, customizable categories, analytics dashboard with charts and spending comparisons, AI-powered financial analysis using Google Gemini, budget alerts, biometric app lock (Face ID/fingerprint), customizable themes with dark mode, and Excel import/export with backup support.",
     date: "14 days",
-    image: "/project/Mobile_Pay_Flow1.png",
+    image: "/project/Mobile_Pay_Flow2.png",
     slideImages: [
       "/project/Mobile_Pay_Flow1.png",
       "/project/Mobile_Pay_Flow2.png",
@@ -529,10 +645,10 @@ export const projects: Project[] = [
     technologies: ["React Native 0.81", "Expo SDK 54", "React 19", "TypeScript", "Expo Router", "NativeWind", "Zustand", "SQLite", "Google Gemini API", "ExcelJS"],
     githubUrl: "https://github.com/unikonkon/React_Native_Pay_Flow",
     colorScheme: "green",
-    featured: true
   }
 
 ];
 
-export const featuredProjects = projects.filter(p => p.featured);
+const featuredIds = ['chatbot-ai-with-rag', 'money-maow-pay-flow', 'nestjs-jwt-auth', 'coffee-seeds-landing', 'job-matching-ai', 'web-planning'];
+export const featuredProjects = featuredIds.map(id => projects.find(project => project.id === id)!);
 export const allProjects = projects;

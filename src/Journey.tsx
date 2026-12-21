@@ -863,8 +863,9 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       const cardWidths: number[] = new Array(skillCategories.length).fill(cardWidth);
       const cardHeights: number[] = new Array(skillCategories.length).fill(0);
       const sideWidths = [cardWidth, cardWidth]; // widest card per side (left, right): the outer column sits beyond it
+      const cardSpread = (width: number) => Math.min(135, Math.max(0, (width - 760) * 0.32));
       const measureCards = () => {
-        const room = (window.innerWidth - 44) / (2 * cardWidth);
+        const room = (container.clientWidth - 44 - 2 * cardSpread(container.clientWidth)) / (2 * cardWidth);
         const factor = room < 1.15 ? 1 : Math.min(1.7, room); // not worth widening by a few pixels
         sideWidths[0] = sideWidths[1] = cardWidth;
         cards.current.forEach((node, index) => {
@@ -944,7 +945,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         const gap = 14;
         // Extra breathing room between the left and right cards: each card is pushed a further `spread` px away
         // from the trail, up to 135 px on wide viewports and none on phones (where both cards must still fit).
-        const spread = Math.min(135, Math.max(0, (width - 760) * 0.32));
+        const spread = cardSpread(width);
         stacks[0][0] = stacks[0][1] = stacks[1][0] = stacks[1][1] = 8 - gap;
         for (let index = campAnchors.length - 1; index >= 0; index--) {
           const node = cards.current[index];
@@ -962,7 +963,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
             // Left and right cards never meet: each keeps to its own half of the viewport, so their inner edges
             // stay at least 2 × (gap + spread) apart even where two wide cards cannot fit side by side.
             x = side < 0 ? Math.min(x, width / 2) : Math.max(x, width / 2);
-            const desired = ((1 - projected.y) / 2) * height - 6; // bottom edge of the card at its camp
+            const desired = Math.min(height - 32, ((1 - projected.y) / 2) * height - 6); // bottom edge of the card at its camp
             const bottomAt = (column: number) => Math.max(desired, stack[column] + gap + cardHeight);
             const fits = (column: number, margin: number) => bottomAt(column) <= height - 8 - margin;
             const outerX = x + side * (sideWidth + gap);
@@ -973,7 +974,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
             columnOf[index] = column;
             const y = bottomAt(column);
             // How far this card is pushed below the viewport decides how far it has faded out (never a hard cut).
-            const exit = Math.max(0, Math.min(1, 1 - (y - (height - 8)) / 80));
+            const exit = clamp((height - 8 - y) / 24, 0, 1);
             if (exit > 0.002) {
               // While a card is still faint it only claims part of its slot, so the cards below slide down with its
               // fade-in instead of jumping the moment it appears (fully claimed once it is as visible as a dimmed card).
@@ -1020,7 +1021,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       // A label only shows where the scene is uncovered: every few frames the page is asked what lies over the
       // label's point and over the middle of its text. The text takes its preferred side, the other side when that
       // one is covered, and the label hides when both are.
-      const cover = '.site-header, .chapter-rail, .journey-status, .hero-copy, .hero-portrait, .hero-topline, .hero-bottom, .landscape-note, .climb-note, .toolkit, .chapter-mark, .chapter-intro h2, .chapter-intro .section-description, .chapter-heading > *, .availability, .mountain-section .chapter-content, .space-section .chapter-content, .project-controls, .result-count, .project-card, .load-more > *, .empty-state, .scene-legend';
+      const cover = '.camp-slider, .site-header, .chapter-rail, .journey-status, .hero-copy, .hero-portrait, .hero-bottom, .climb-note, .toolkit, .chapter-mark, .chapter-intro, .availability, .mountain-section .chapter-content, .space-section .chapter-content, .project-controls, .result-count, .project-card, .pagination, .empty-state, .scene-legend';
       const labelLeft: boolean[] = sceneLabels.map(label => label.side === 'left');
       const labelClear: boolean[] = new Array(sceneLabels.length).fill(true);
       let labelPass = 0;
