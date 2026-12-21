@@ -775,3 +775,80 @@ summary { padding: 10px 0; font-size: var(--caption-size); font-weight: 600; cur
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Expedition · opening shot. CSS reserves the island's actual camera frame. */
+.app:not(.reading) .hero-portrait { width: 100%; aspect-ratio: 1.11; }
+.app:not(.reading) .hero-portrait img, .app:not(.reading) .portrait-glow { display: none; }
+.app:is(:has(.model-fallback), :not(:has(.journey-stage.ready))) .hero-portrait img,
+.app:is(:has(.model-fallback), :not(:has(.journey-stage.ready))) .portrait-glow { display: block; }
+.app:not(.reading) .hero-portrait img { position: absolute; inset: 0; }
+.journey-stage canvas { transition: none; }
+.app:has(.studio-shot) .journey-backdrop,
+.app:has(.scene-loading) .journey-backdrop {
+  background: radial-gradient(circle at 77% 39%, #fff6ca 0 14%, transparent 36%),
+    linear-gradient(122deg, #f8f8ee 8%, #f1f4e3 49%, #c5e3d9);
+}
+.app:has(.studio-shot) .atmo-ground { background: none; }
+.app:has(.studio-shot) .atmo-ground i { opacity: .32; }
+.app:has(.studio-shot) .journey-stage::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 21% 3.8% at 73% 86%, #38623b24, transparent);
+}
+.app:not(.reading) .hero-stage { padding: 0; }
+.app:not(.reading) .hero-layout { max-width: 1460px; padding: 0 6.8%; min-height: calc(95svh - var(--header-height)); grid-template-columns: minmax(0, .94fr) minmax(0, 1.16fr); gap: 0; }
+.app:not(.reading) .hero-copy::before { background: linear-gradient(90deg,#f8f9ed 50%,transparent); inset: -24px -8% -26px -12%; filter: blur(24px); }
+.app:not(.reading) .hero-copy h1 { color: #183e37; margin-block: 20px; font-size: clamp(56px,5.6vw,88px); }
+.app:not(.reading) .hero-copy h1 span { color: #31685d; font-size: clamp(25px,2.5vw,38px); }
+.studio-byline { display: flex; align-items: center; gap: 13px; color: #174438; font-size: 13px; font-weight: 700; letter-spacing: .125em; margin-bottom: 20px; }
+.studio-byline img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #d7e6c1; }
+.studio-byline small { display: block; font-size: 10px; color: #5b756d; letter-spacing: .2em; margin-top: 3px; }
+.app:not(.reading) .opportunity-pill { background: transparent; border: 0; padding: 0; color: #315949; }
+.app:not(.reading) .opportunity-pill .status-dot { background: #278157; box-shadow: 0 0 0 4px #cce4cd; }
+.app:not(.reading) .hero-actions .primary { background: #13574b; box-shadow: 0 6px 16px #12443420; }
+.app:not(.reading) .hero-actions .primary:hover { background: #0b4036; }
+.app:not(.reading) .hero-actions .button { padding-inline: 22px; border-radius: 14px; }
+.trail-cue { display: flex; align-items: center; gap: 8px; width: fit-content; margin-inline: auto; padding: 7px 16px; color: #345b50; background: #f8faeef0; border-radius: 24px; font-size: 13px; }
+.app:not(.reading) .landscape-window { height: 65svh; }
+.app:not(.reading) .chapter-mark-text { background: var(--panel-solid); padding: 23px; border-radius: 18px; box-shadow: var(--shadow); gap: 5px; }
+.app:not(.reading) .chapter-mark-text :is(strong,small,.travel-label) { padding: 0; border: none; background: none; box-shadow: none; }
+.travel-to-space .chapter-mark-text { background: #132737ed; }
+.travel-to-space .chapter-mark-text :is(strong,small,.travel-label,strong span) { color: #f1f8ec; }
+.travel-to-space .chapter-number { -webkit-text-stroke-color: #d5edae; }
+@media (min-width: 1101px) {
+  .app:not(.reading) .sky-section .chapter-intro { margin-right: max(0px, (100% - 1200px)/2); max-width: 520px; text-align: left; }
+  .app:not(.reading) .space-section .chapter-content { width: 53%; max-width: 760px; margin-left: max(0px, (100% - 1200px)/2); }
+  .app:not(.reading) .space-layout { grid-template-columns: 1fr; }
+  .app:not(.reading) .space-portrait { width: 160px; margin: 0 auto; }
+}
+@media (max-width: 1100px) {
+  .app:not(.reading) .hero-layout { padding-inline: 4%; }
+  .app:not(.reading) .hero-actions .button { padding-inline: 12px; }
+}
+@media (max-width: 800px) {
+  .app:not(.reading) .hero-layout { grid-template-columns: 1fr; min-height: 0; padding: 0 16px; }
+  .app:not(.reading) .hero-portrait { width: min(100%, 48svh); aspect-ratio: 1.17; max-height: 38svh; }
+  .app:not(.reading) .hero-copy::before { inset: -8px -12px -24px; background: #f5f8eff2; filter: blur(11px); }
+  .app:not(.reading) .hero-copy h1 { margin: 10px 0; font-size: clamp(38px,10.7vw,53px); }
+  .app:not(.reading) .hero-copy h1 span { font-size: clamp(21px,5vw,26px); }
+  .studio-byline, .app:has(.studio-shot) .journey-stage::before { display: none; }
+  .app:has(.studio-shot) .journey-backdrop { background: radial-gradient(ellipse at 63% 18%,#fff1c6,transparent 46%),linear-gradient(#bee2dd,#f5f8ed 47%); }
+  .app:not(.reading) .landscape-window { height: 45svh; margin-top: 14px; }
+  .app:not(.reading) .chapter-mark { top: calc(var(--header-height) + 12px); max-width: 100%; }
+  .app:not(.reading) .chapter-mark-text { padding: 11px 17px; flex-direction: row; align-items: center; gap: 15px; }
+  .app:not(.reading) .chapter-mark-text strong { font-size: 23px; }
+  .app:not(.reading) .chapter-mark-text strong span { font-size: 11px; }
+  .app:not(.reading) .chapter-mark-text :is(.travel-label, small, .chapter-gains), .app:not(.reading) .chapter-number { display: none; }
+  .app:not(.reading) .chapter-mark-text .jump { margin: 0; font-size: 13px; }
+  .app:not(.reading) .trail-cue { display: none; }
+}
+@media (max-width: 370px), (max-width: 800px) and (max-height: 700px) {
+  .app:not(.reading) .hero-portrait { max-height: 31svh; }
+  .app:not(.reading) .hero-actions .button { padding-inline: 9px; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .app:not(.reading) .hero-layout { grid-template-columns: minmax(0,1.14fr) minmax(0,1fr); padding: 10px 3% 0; }
+  .app:not(.reading) .hero-portrait { max-height: 75svh; width: 100%; }
+  .studio-byline, .trail-cue { display: none; }
+  .app:not(.reading) .hero-copy h1 { margin: 8px 0; font-size: 36px; }
+  .app:not(.reading) .hero-copy h1 span { font-size: 21px; }
+}

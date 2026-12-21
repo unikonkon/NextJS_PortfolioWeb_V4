@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createFlourishes, createPopTriggers } from './Flourish';
 import { createWeather } from './Weather';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadExpedition, shotAt, studioFraming } from './Expedition';
 import { createTraveler, createTravelerLighting } from './Traveler';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { batchStaticScene, createCloudGeometry, createPineCrown, createPlanet, createRockRelief, noise3 } from './SceneAssets';
@@ -39,8 +39,8 @@ const stations = [
 ];
 // One sky per chapter, matching the chapter themes in style.css: morning cream over the ground, golden light on the
 // mountain, clear blue in the sky, then night. `ambience` tints the ambient light the same way.
-const palette = ['#f7efd8', '#f3cb98', '#9dcdf5', '#101a2d', '#070b17'].map(hex => new THREE.Color(hex));
-const ambience = ['#fff9ec', '#ffe7c9', '#e8f3ff', '#ffffff', '#ffffff'].map(hex => new THREE.Color(hex));
+const palette = ['#f5efd9', '#f2b880', '#8fc9e6', '#111c3d', '#090e21'].map(hex => new THREE.Color(hex));
+const ambience = ['#fff4df', '#ffdfbb', '#d0edff', '#99bfff', '#a6bafa'].map(hex => new THREE.Color(hex));
 
 function colorAt(progress: number, out: THREE.Color, colors = palette) {
   const q = clamp(progress, 0, colors.length - 1);
@@ -89,13 +89,16 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         setFailed(true);
         return;
       }
-      // Quality profile decided once at start-up. Phones/tablets render at 1x with cheap shadows and fewer shadow
+      // Start with a pixel budget. Phones/tablets render at up to 1x with fewer shadow
       // casters, so the first scroll is already smooth instead of waiting for the adaptive resolution drop below.
       const mobile = window.innerWidth <= 800 || (window.matchMedia?.('(pointer: coarse)').matches ?? false);
-      let pixelRatio = Math.min(window.devicePixelRatio, mobile ? 1 : 1.75);
+      const resolutionLimit = () => Math.min(window.devicePixelRatio, mobile ? 1 : 1.4,
+        Math.sqrt((mobile ? 1_200_000 : 2_400_000) / Math.max(1, innerWidth * innerHeight)));
+      let quality = 1;
+      let pixelRatio = resolutionLimit();
       renderer.setPixelRatio(pixelRatio);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.03;
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.shadowMap.enabled = true;
@@ -109,19 +112,20 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       if (diagnostics) Object.defineProperty(renderer.domElement, 'journeyDiagnostics', { value: diagnostics });
 
       const scene = new THREE.Scene();
-      const room = new RoomEnvironment();
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 128 });
-      scene.environment = environment.texture;
-      scene.environmentIntensity = 0.32;
-      room.dispose();
-      pmrem.dispose();
+      const modelRequest = new AbortController();
+      const deadline = window.setTimeout(() => modelRequest.abort(), 10000);
+      const asset = loadExpedition(modelRequest.signal).finally(() => clearTimeout(deadline));
       const rockRelief = createRockRelief();
       const camera = new THREE.OrthographicCamera(-7, 7, 6, -6, 0.1, 200);
       const viewDirection = new THREE.Vector3(11, 9, 14).normalize();
-      const hemisphere = new THREE.HemisphereLight(0xf8ffff, 0x56604e, 1.7);
+      const view = new THREE.Vector3();
+      const focus = new THREE.Vector3();
+      let expedition: Awaited<typeof asset> | undefined;
+      let framing = studioFraming(container);
+      let opening = false;
+      const hemisphere = new THREE.HemisphereLight(0xfff5e6, 0x778c89, 1.7);
       scene.add(hemisphere);
-      const sun = new THREE.DirectionalLight(0xfff4d9, 3.1);
+      const sun = new THREE.DirectionalLight(0xffedc9, 3.1);
       sun.castShadow = true;
       sun.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024);
       Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 80 });
@@ -233,7 +237,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       sensors.rotation.y = farm.root.rotation.y;
       world.add(sensors);
       // The cabin: where curiosity started. A warm window glows so it reads as "home" from far away.
-      const cabin = group([-0.1, 0.02, 1.3]);
+      const cabin = group([-0.54, 0.02, 2.25]);
       box([1.25, 0.95, 1], '#e8d8b4', [0, 0.48, 0], cabin);
       const roof = mesh(new THREE.ConeGeometry(1.03, 0.75, 4), '#6a7564', [0, 1.24, 0], cabin);
       roof.rotation.y = Math.PI / 4;
@@ -350,11 +354,11 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       }
       // Two rear peaks frame the existing trail. Their bases sit behind the runner and skill camps.
       const rearPeaks: { base: Vec; height: number; radius: number; color: string }[] = [
-        { base: [-5.6, -0.45, -3.0], height: 10.6, radius: 2.35, color: '#8d9b83' },
-        { base: [0.5, -0.45, -6.4], height: 11.8, radius: 2.5, color: '#9eaa8d' },
+        { base: [-5.6, -0.45, -3.0], height: 10.6, radius: 2.35, color: '#657e79' },
+        { base: [0.5, -0.45, -6.4], height: 11.8, radius: 2.5, color: '#789792' },
       ];
       rearPeaks.forEach(({ base, height, radius, color }, index) => detailedMountain(base, height, radius, color, index + 2));
-      const mainMountain = detailedMountain(peak, mountainHeight, mountainRadius, '#7b8b73', 1);
+      const mainMountain = detailedMountain(peak, mountainHeight, mountainRadius, '#486e61', 1);
       detailedMountain([-3.4, -0.5, -0.4], 5.2, 1.8, '#97a48a', 4);
       detailedMountain([2.0, -0.5, -3.0], 3.8, 1.2, '#8e9c83', 5);
       const summit: Vec = [peak[0], peak[1] + mountainHeight, peak[2]];
@@ -565,11 +569,12 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       cloud([-4.4, 3.5, -4.7], 1, 0.35).scale.set(1.3, 0.28, 0.65);
       // Everything above the mountain lives in a group lifted by `lift`, so the sky and space keep their layout.
       const upper = group([0, lift, 0], world);
-      stage = upper;
+      const skySet = group([0, 0, 0], upper);
+      stage = skySet;
 
       /* ---------- Chapter 3 · Sky: experiments let loose above the clouds ---------- */
       const balloon = group([1.6, 16, 0.5], stage, 0.85);
-      const envelope = mesh(new THREE.SphereGeometry(2, 40, 24), '#db9872', [0, 2.2, 0], balloon);
+      const envelope = mesh(new THREE.SphereGeometry(2, 32, 18), '#db9872', [0, 2.2, 0], balloon);
       envelope.scale.y = 1.15;
       const fabric = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
       materials.set('balloon-fabric', fabric);
@@ -580,9 +585,13 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       for (let i = 0; i < fabricPosition.count; i++) {
         const angle = Math.atan2(fabricPosition.getZ(i), fabricPosition.getX(i));
         const panel = (Math.floor((angle + Math.PI) / (Math.PI * 2) * 12) + 12) % 12;
-        fabricTint.set(panel % 3 === 0 ? '#e1d1af' : panel % 3 === 1 ? '#bb7855' : '#cb9970');
+        fabricTint.set(panel % 3 === 0 ? '#fff0c9' : panel % 3 === 1 ? '#d35438' : '#e68a3c');
+        const rib = 1 + .04 * Math.sin(angle * 8) ** 2;
+        fabricPosition.setX(i, fabricPosition.getX(i) * rib);
+        fabricPosition.setZ(i, fabricPosition.getZ(i) * rib);
         fabricColors.set([fabricTint.r, fabricTint.g, fabricTint.b], i * 3);
       }
+      envelope.geometry.computeVertexNormals();
       envelope.geometry.setAttribute('color', new THREE.BufferAttribute(fabricColors, 3));
       mesh(new THREE.ConeGeometry(1.55, 1.8, 32), '#edc999', [0, 0.8, 0], balloon).rotation.z = Math.PI;
       box([0.9, 0.6, 0.8], '#9a7756', [0, -1.2, 0], balloon);
@@ -642,6 +651,8 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       for (const [position, scale, speed] of cloudDeck.slice(0, mobile ? 2 : cloudDeck.length)) cloud(position, scale, speed);
 
       /* ---------- Chapter 4 · Space: the next frontier ---------- */
+      const orbitSet = group([0, 0, 0], upper);
+      stage = orbitSet;
       const planetModel = createPlanet(materials);
       const planet = planetModel.root;
       planet.position.set(-1.4, 26.2, -0.5);
@@ -1096,7 +1107,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         water.roughness = 0.2; water.metalness = 0.24;
       }
       batchStaticScene(world, new Set<THREE.Object3D>([
-        runner, farm.root, flight.root, spaceFlight.root, planet, mountainSun, sunRays, weather.root, wildlife.root, ...cairns,
+        runner, farm.root, flight.root, spaceFlight.root, orbitSet, mountainSun, sunRays, weather.root, wildlife.root, ...cairns,
         ...(weather.water ? [weather.water.root] : []), ...windTrees.map(item => item.object),
         ...clouds.map(item => item.group), ...floaters.map(item => item.object), ...flagGroups, ...campMarkers,
       ]));
@@ -1111,15 +1122,17 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         const keep = new Set<THREE.Object3D>();
         runner.traverse(object => keep.add(object));
         world.traverse(object => { if (object.castShadow && object.name !== 'mountain-surface' && !keep.has(object)) object.castShadow = false; });
-        travelerLighting.key.castShadow = false; // the runner's own key light would be a second shadow pass
+
       }
+      // A single directional shadow pass. The avatar still has its key and rim lights.
+      travelerLighting.key.castShadow = false;
       if (diagnostics) { let casters = 0; scene.traverse(object => { if (object.castShadow && (object as THREE.Mesh).isMesh) casters++; }); Object.assign(diagnostics, { shadowCasters: casters, shadowMap: sun.shadow.mapSize.x, soft: renderer.shadowMap.type === THREE.PCFSoftShadowMap }); }
 
       /* ---------- Interaction & frame loop ---------- */
-      const pointer = { x: 0, y: 0 };
+      const pointer = { x: 0 };
       const move = (event: PointerEvent) => {
+        if (event.pointerType !== 'mouse') return;
         pointer.x = event.clientX / window.innerWidth - 0.5;
-        pointer.y = event.clientY / window.innerHeight - 0.5;
       };
       window.addEventListener('pointermove', move, { passive: true });
       const contextLost = (event: Event) => { event.preventDefault(); setFailed(true); };
@@ -1132,7 +1145,9 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       let halfWidth = 7;
       let sideShift = 0;
       let shift = 0;
+      let top = 0, bottom = 0;
       const frameCamera = () => {
+        camera.top = top; camera.bottom = bottom;
         camera.left = -halfWidth - shift;
         camera.right = halfWidth - shift;
         camera.updateProjectionMatrix();
@@ -1148,17 +1163,20 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         halfWidth = horizontal;
         const column = document.querySelector('.mountain-section .chapter-content')?.getBoundingClientRect();
         sideShift = column && column.right < width * 0.72 ? ((column.right + width) / 2 / width - 0.5) * 2 * horizontal : 0;
-        camera.top = vertical * 1.6;
-        camera.bottom = -vertical * .4;
+        top = vertical * 1.6;
+        bottom = -vertical * .4;
+        framing = studioFraming(container);
         frameCamera();
-        renderer.setSize(width, height);
+        pixelRatio = resolutionLimit() * quality;
+        renderer.setDrawingBufferSize(width, height, pixelRatio);
+        weather.setPixelRatio(pixelRatio);
         cardWidth = Math.min(236, Math.round(width * 0.44)); // two cards (left + right) fit side by side on a 360px phone
         measureCards();
         labelWidths.fill(0);
         dirty = true;
       };
       window.addEventListener('resize', resize);
-      let hidden = false;
+      let hidden = document.hidden;
       const visibility = () => { hidden = document.hidden; dirty = true; };
       document.addEventListener('visibilitychange', visibility);
 
@@ -1171,6 +1189,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       let lastFrame = 0;
       let elapsed = 0;
       let animation = 0;
+      const readingHeights = [0, 1.22, 2.7, 2.76, 0];
 
       // The air around the scene (App's .atmo layers, behind the canvas) and what the traveller passes through between
       // chapters (.journey-veil, in front of it). Both are plain page layers moved by the scroll position, so they cost
@@ -1229,11 +1248,11 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         progressNow = progress;
         if (diagnostics) diagnostics.progress = progress;
         const index = Math.min(Math.floor(progress), stations.length - 2);
-        goal.lerpVectors(stations[index], stations[index + 1], travel(progress - index));
-        // Keep the expanded terrace and gardener above the viewport edge, then return to the climb framing.
+        const shot = shotAt(progress, pauseRef.current);
+        goal.lerpVectors(stations[index], stations[index + 1], shot.crossing);
         goal.y -= 1.6 * (1 - smooth((progress - 0.65) / 0.25));
-        goal.y += pauseRef.current ? 0 : pointer.y * 0.25;
-        goal.x += pauseRef.current ? 0 : pointer.x * 0.35;
+        // Compose each reading stop independently from the traveller's walking path.
+        goal.y += THREE.MathUtils.lerp(readingHeights[index], readingHeights[index + 1], shot.crossing);
         if (progress === appliedProgress) return;
         appliedProgress = progress;
         colorAt(progress, bottomColor);
@@ -1251,10 +1270,15 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       // scroll events, so chapter/altimeter/backdrop stay in sync even when the WebGL frame loop is slow (low-end
       // GPUs, software rendering). Layout changes in the story rebuild the timeline as soon as they are observed.
       const scroll = motion.createScrollDriver(() => { applyProgress(scroll.progress); dirty = true; });
-      const layoutObserver = new ResizeObserver(() => { scroll.refresh(); dirty = true; });
+      const layoutObserver = new ResizeObserver(() => { scroll.refresh(); framing = studioFraming(container); dirty = true; });
       for (const element of [document.body, ...document.querySelectorAll('#ground, #mountain, #sky, #space, main')]) layoutObserver.observe(element);
 
       let active = true;
+      let wasPaused = false;
+      const studioSun = new THREE.Vector3(-5, 8, 4);
+      const orbitSun = new THREE.Color('#b4daff');
+      const openingTarget = new THREE.Vector3(0, 1.22, 0);
+      const openingDirection = new THREE.Vector3(.39, .44, 1).normalize();
       let lastRaf = 0;
       let slowFrames = 0;
       let qualityChangedAt = 0;
@@ -1265,16 +1289,20 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         lastRaf = timestamp;
         // Lower resolution gradually on sustained slow devices; never oscillate quality during a scroll.
         if (!hidden && !pauseRef.current && rafGap > 29) slowFrames++; else slowFrames = Math.max(0, slowFrames - 2);
-        if (slowFrames > 90 && timestamp - qualityChangedAt > 5000 && pixelRatio > 1) {
-          pixelRatio = Math.max(1, pixelRatio - 0.2);
+        if (slowFrames > 90 && timestamp - qualityChangedAt > 5000 && quality > .78) {
+          quality = Math.max(.78, quality - .11);
+          pixelRatio = resolutionLimit() * quality;
           renderer.setPixelRatio(pixelRatio); weather.setPixelRatio(pixelRatio); slowFrames = 0; qualityChangedAt = timestamp; dirty = true;
         }
-        // Full frame rate while the camera or runner is moving and the browser sustains it; otherwise ~30 fps.
-        if (timestamp - lastFrame < (active && rafGap < 24 ? 15 : 32)) return;
+        // Idle views only need subtle ambient movement. Paused scenes need no simulation.
+        if (hidden) return;
+        if (wasPaused !== pauseRef.current) { dirty = true; wasPaused = pauseRef.current; }
+        if (wasPaused && !dirty && spotRef.current === appliedSpot && (pulseRef.current?.count ?? 0) === appliedPulse) return;
+        if (timestamp - lastFrame < (active ? (rafGap < 24 && !mobile ? 15 : 32) : mobile ? 62 : 48)) return;
         const delta = Math.min(timestamp - lastFrame, 50);
         lastFrame = timestamp;
-        if (hidden) return;
         applyProgress(scroll.progress);
+        if (!elapsed) target.copy(goal);
         const distance = target.distanceTo(goal);
         if (distance > 0.0005) {
           // Time-based easing (≈250 ms time constant) so the camera keeps pace with scrolling at any frame rate.
@@ -1286,24 +1314,51 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         if (pauseRef.current) runnerState.progress = progressNow;
         else runnerState.progress += (progressNow - runnerState.progress) * (1 - Math.exp(-delta / 250));
         if (!pauseRef.current) elapsed += delta / 1000;
-        const shiftGoal = sideShift * smooth((progressNow - 0.9) / 0.1) * (1 - smooth((progressNow - 1.62) / 0.12));
+        const shiftGoal = sideShift * (smooth((progressNow - .92) / .08) * (1 - smooth((progressNow - 1.64) / .18))
+          + .54 * smooth((progressNow - 1.74) / .12) * (1 - smooth((progressNow - 1.93) / .07))
+          + .93 * smooth((progressNow - 2.72) / .22));
         if (Math.abs(shiftGoal - shift) > 0.0005) {
           shift = pauseRef.current ? shiftGoal : shift + (shiftGoal - shift) * (1 - Math.exp(-delta / 250));
           frameCamera();
           dirty = true;
         }
-        const mood = weather.update(runnerState.progress, elapsed, pauseRef.current);
-        wildlife.update(runnerState.progress, elapsed);
-        const runnerMoved = updateRunner(runnerState.progress, delta);
+        const cut = window.scrollY / framing.transition;
+        const showStudio = !!expedition && cut < 1;
+        if (showStudio !== opening) {
+          opening = showStudio;
+          world.visible = !opening;
+          (opening ? scene : world).add(runner);
+          if (expedition) expedition.studio.visible = opening;
+          if (!opening) {
+            camera.zoom = 1;
+            frameCamera();
+            runner.scale.setScalar(1);
+            traveler.elbows[1].rotation.z = 0;
+          }
+          const span = opening ? 4.75 : 12;
+          Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span });
+          sun.shadow.camera.updateProjectionMatrix();
+          dirty = true;
+        }
+        const chapterAtCamera = runnerState.progress;
+        upper.visible = chapterAtCamera > 1.62;
+        skySet.visible = chapterAtCamera < 2.93;
+        orbitSet.visible = chapterAtCamera > 2.66;
+        const mood = opening ? { dim: 0, cool: 0 } : weather.update(chapterAtCamera, elapsed, pauseRef.current);
+        if (!opening) wildlife.update(runnerState.progress, elapsed);
+        const runnerMoved = !opening && updateRunner(runnerState.progress, delta);
         if (runnerMoved) dirty = true;
         active = distance > 0.002 || runnerMoved;
         if (!pauseRef.current) {
-          world.rotation.y += (pointer.x * 0.12 + Math.sin(elapsed * 0.15) * 0.03 - world.rotation.y) * (1 - Math.exp(-delta / 400));
-          motion.tick(delta);
+          if (opening && expedition) {
+            const tilt = pointer.x * .12;
+            expedition.studio.rotation.y += (tilt - expedition.studio.rotation.y) * (1 - Math.exp(-delta / 400));
+          }
+          if (!opening) motion.tick(delta);
           planet.rotation.y = elapsed * 0.035;
           planetModel.clouds.rotation.y = elapsed * 0.014;
           ring.rotation.z = -0.3 + elapsed * 0.05;
-          satellite.rotation.y = elapsed * 0.4;
+          satellite.rotation.y = .45 + Math.sin(elapsed * .35) * .3;
           dirty = true;
         }
         // What the page points at: the spot's label lights up and the object itself springs once.
@@ -1325,8 +1380,35 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         if (!dirty) return;
         dirty = false;
         const renderStarted = diagnostics ? performance.now() : 0;
-        camera.position.copy(target).addScaledVector(viewDirection, 40);
-        camera.lookAt(target);
+        const shot = shotAt(runnerState.progress, pauseRef.current);
+        focus.copy(target);
+        view.copy(viewDirection).applyAxisAngle(yUp, shot.yaw);
+        if (opening && expedition) {
+          const { studio, rotor } = expedition;
+          rotor.rotation.z = -elapsed * .67 - .5;
+          const lift = window.scrollY / framing.scale * .86;
+          camera.left = framing.left; camera.right = framing.right;
+          camera.top = framing.top + lift; camera.bottom = framing.bottom + lift;
+          view.copy(openingDirection).applyAxisAngle(yUp, pauseRef.current ? 0 : .16 * smooth(cut));
+          focus.copy(openingTarget);
+          runner.position.set(.46,.043,1.98).applyAxisAngle(yUp,studio.rotation.y);
+          runner.rotation.set(0,.27+studio.rotation.y,0);
+          runner.scale.setScalar(1.39);
+          body.position.y = 0;
+          body.rotation.set(0,0,0);
+          traveler.update(0,0,0,0,0);
+          traveler.head.rotation.y = Math.sin(elapsed * .65) * .08;
+          traveler.head.rotation.x = -.28 + Math.sin(elapsed * 1.42) * .021;
+          legL.rotation.x = .12; legR.rotation.x = -.1;
+          armL.rotation.set(-.21,0,.18);
+          armR.rotation.set(-.26,0,-.24);
+          traveler.elbows[1].rotation.z = -.24;
+          traveler.elbows[0].rotation.x = -1.08;
+        }
+        camera.zoom = opening ? 1 : shot.zoom;
+        camera.updateProjectionMatrix();
+        camera.position.copy(focus).addScaledVector(view, 40);
+        camera.lookAt(focus);
         sun.position.set(target.x - 5, target.y + 12, target.z + 7);
         sun.target.position.copy(target);
         // Blend into the visible sun's world position during the climb, so the cast shadows
@@ -1348,15 +1430,26 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
         hemisphere.intensity *= 1 - mood.dim * 0.5;
         sun.color.lerp(overcastColor, mood.cool * 0.75);
         colorAt(progressNow, hemisphere.color, ambience).lerp(cloudSnowColor, mood.cool);
+        const night = smooth((progressNow - 2.74) / .26);
+        sun.color.lerp(orbitSun, night);
+        hemisphere.intensity += .45;
+        if (opening) {
+          sun.position.copy(studioSun);
+          sun.target.position.set(0,0,0);
+          sun.color.set('#ffe1ae');
+          sun.intensity = 2.65;
+          hemisphere.color.set('#eaf6ff');
+          hemisphere.intensity = 1.88;
+        }
         sunDiscMaterial.opacity *= 1 - mood.dim * 1.5;
         glowMaterial.opacity *= 1 - mood.dim * 1.8;
         rayMaterial.uniforms.strength.value *= 1 - Math.min(1, mood.dim * 2.4);
-        for (const mountain of terrain) {
+        if (!opening) for (const mountain of terrain) {
           const surface = mountain.surface.material as THREE.MeshStandardMaterial;
           surface.roughness = 0.96 - weather.state.wet * 0.38;
           surface.color.setScalar(1 - weather.state.wet * 0.12);
         }
-        clouds.forEach((item, index) => {
+        if (!opening) clouds.forEach((item, index) => {
           const storm = mountainClouds.includes(item.group);
           // Advection always follows +X/+Z. Fade at the edges before recycling a bank upstream.
           const phase = ((weather.travel * 0.032 * item.speed + 0.18 + index * 0.137) % 1 + 1) % 1;
@@ -1380,12 +1473,12 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
           root.style.setProperty('--sky-bottom', `#${bottomColor.getHexString()}`);
           root.style.setProperty('--sky-top', `#${topColor.getHexString()}`);
         }
-        windTrees.forEach(({ object, phase }) => {
+        if (!opening && chapterAtCamera < 2) windTrees.forEach(({ object, phase }) => {
           const bend = weather.lean * (0.065 + Math.sin(elapsed * 2.2 + phase) * 0.018 + Math.sin(elapsed * 4.7 + phase) * 0.008);
           object.rotation.z = -bend;
           object.rotation.x = bend * 0.24;
         });
-        for (const { mesh: instances, offset } of windPines) {
+        if (!opening && chapterAtCamera < 2) for (const { mesh: instances, offset } of windPines) {
           pines.forEach(({ position, size, seed }, index) => {
             const bend = weather.lean * (0.10 + Math.sin(elapsed * 2.4 + seed) * 0.025 + Math.sin(elapsed * 5.1 + seed) * 0.012);
             pineBend.setFromAxisAngle(pineWindAxis, bend);
@@ -1400,14 +1493,19 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
           instances.instanceMatrix.needsUpdate = true;
         }
         travelerLighting.update(runner, spaceBoarding(Math.min(3, Math.floor(runnerState.progress)) + travel(runnerState.progress % 1)));
-        farm.update(elapsed, camera, pauseRef.current);
+        if (!opening) farm.update(elapsed, camera, pauseRef.current);
         const spaceChapter = Math.min(3, Math.floor(runnerState.progress));
         spaceEffects.update(spaceChapter + travel(runnerState.progress - spaceChapter), elapsed, pauseRef.current, camera, container.clientWidth);
         renderer.render(scene, camera);
-        if (renderer.domElement.style.visibility === 'hidden') { renderer.domElement.style.visibility = 'visible'; renderer.domElement.style.opacity = '1'; }
+        const fade = expedition && !pauseRef.current ? .12 + .88 * smooth(Math.abs(cut - 1) / .21) : 1;
+        renderer.domElement.style.visibility = 'visible';
+        renderer.domElement.style.opacity = fade.toFixed(3);
+        container.classList.toggle('studio-shot', opening);
+        if (!container.classList.contains('ready')) container.classList.add('ready');
         updateSkillCards(delta);
         updateLabels(delta);
         if (diagnostics) {
+          Object.assign(diagnostics, { opening, cameraZoom: camera.zoom });
           diagnostics.calls = renderer.info.render.calls;
           diagnostics.triangles = renderer.info.render.triangles;
           diagnostics.pixelRatio = pixelRatio;
@@ -1420,34 +1518,44 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
       };
       resize();
       // Chip wrapping depends on the web fonts, so re-measure the cards once they are in.
-      document.fonts?.ready.then(() => { if (!disposed) { measureCards(); labelWidths.fill(0); dirty = true; } });
+      document.fonts?.ready.then(() => { if (!disposed) { framing = studioFraming(container); measureCards(); labelWidths.fill(0); dirty = true; } });
       updateRunner(0, 16);
       let disposed = false;
-      // Compile every chapter's materials before showing the canvas, including currently hidden vehicles.
-      // Text/content stays usable while the GPU prepares programs in parallel.
-      const compilation = renderer.compileAsync(scene, camera);
-      compilation.then(() => {
-        if (disposed) return;
-        // Upload buffers/textures and prepare shadow variants while the canvas is still hidden.
-        // A one-pixel viewport keeps raster work tiny; every later chapter then reuses these resources.
-        const states: { object: THREE.Object3D; visible: boolean; culled: boolean }[] = [];
-        scene.traverse(object => {
-          states.push({ object, visible: object.visible, culled: object.frustumCulled });
-          object.visible = true; object.frustumCulled = false;
+      // Prepare just the visible meshes on first paint, without a hidden full-world draw.
+      const ready = asset.then(models => {
+        expedition = models;
+        materials.set('expedition', models.surface);
+        models.studio.visible = false;
+        scene.add(models.studio);
+        models.telescope.position.set(summit[0] - .92, summit[1] - .47, summit[2] + .08);
+        models.telescope.scale.setScalar(.83);
+        world.add(models.telescope);
+        categoryIslands.forEach((island, i) => {
+          for (const part of island.children) if (part !== emblems[i]) part.visible = false;
+          island.add(i ? models.port.clone() : models.port);
+          emblems[i].position.set(-.37,.12,.29);
+          island.scale.multiplyScalar(1.26);
         });
-        const viewport = renderer.getViewport(new THREE.Vector4());
-        try {
-          renderer.setViewport(0, 0, 1, 1);
-          renderer.render(scene, camera);
-        } finally {
-          renderer.setViewport(viewport);
-          states.forEach(({ object, visible, culled }) => { object.visible = visible; object.frustumCulled = culled; });
-        }
-        animation = requestAnimationFrame(animate);
-      }).catch(() => { if (!disposed) setFailed(true); });
+        for (const part of satellite.children) if (part instanceof THREE.Mesh) part.geometry.dispose();
+        satellite.clear();
+        satellite.add(models.lab);
+        satellite.rotation.z = -.31;
+        satellite.position.set(-2.6, 28.34, -2.9);
+        satellite.scale.setScalar(.64);
+        const dock = floaters.find(entry => entry.object === satellite);
+        if (dock) dock.base = satellite.position.y;
+        if (diagnostics) Object.assign(diagnostics, { models: true });
+      }).catch(() => {
+        // Network failures leave the procedural route and original landmarks usable.
+        if (!disposed) container.classList.add('model-fallback');
+      }).then(() => {
+        if (!disposed) animation = requestAnimationFrame(animate);
+      });
 
       return () => {
         disposed = true;
+        clearTimeout(deadline);
+        modelRequest.abort();
         cancelAnimationFrame(animation);
         layoutObserver.disconnect();
         motion.dispose();
@@ -1469,14 +1577,12 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
           glowTexture.dispose();
           rockRelief.dispose();
           planetModel.dispose();
-          environment.dispose();
           sun.shadow.dispose();
           travelerLighting.dispose();
           traveler.dispose();
           renderer.dispose();
         };
-        // compileAsync polls material programs: release them only after that polling has ended.
-        void compilation.then(release, release);
+        void ready.then(release, release);
       };
     };
     let release: (() => void) | undefined;
@@ -1485,7 +1591,7 @@ export default function Journey({ paused, spot = null, pulse, onChapter, onProgr
   }, []);
 
   return <>
-    <div ref={host} className="journey-stage" role="img" aria-label="โลกสามมิติแบบต่อเนื่อง ฐานภูเขากว้างมีสวนผักและแปลงข้าว พร้อมชาวสวนสวมหมวกกำลังพรวนดิน มีตัวละครนักศึกษาออกจากกระท่อมบนพื้นดิน เปลี่ยนเป็นวัยทำงานที่ 1,120 เมตร และชุดสูทสุภาพที่ 5,510 เมตร วิ่งขึ้นภูเขาผ่านแคมป์ทักษะแต่ละหมวด มีภูเขาด้านหลังเพิ่มอีกสองลูก ดวงอาทิตย์ส่องแสงและทอดเงาบนไหล่เขา ตัวละครขึ้นเครื่องบินจากยอดเขา บินผ่านเมฆพร้อมนกห้าตัวไปยังเกาะลอย แล้วเดินขึ้นยานอวกาศและนั่งในห้องนักบินขณะยานลอยขึ้นผ่านดาวเคราะห์ มีดาวหางตกช้า ๆ บริเวณด้านข้าง แทนการเดินทางของการเป็นโปรแกรมเมอร์">
+    <div ref={host} className="journey-stage" role="img" aria-label="สตูดิโอพลังงานแสงอาทิตย์และกังหันลมกลางป่าสน สุเทพสวมแว่นถือกล้องออกเดินทางไปยังหอดูดาวและท่าเทียบลอยฟ้า ฐานภูเขากว้างมีสวนผักและแปลงข้าว พร้อมชาวสวนสวมหมวกกำลังพรวนดิน มีตัวละครนักศึกษาออกจากกระท่อมบนพื้นดิน เปลี่ยนเป็นวัยทำงานที่ 1,120 เมตร และชุดสูทสุภาพที่ 5,510 เมตร วิ่งขึ้นภูเขาผ่านแคมป์ทักษะแต่ละหมวด มีภูเขาด้านหลังเพิ่มอีกสองลูก ดวงอาทิตย์ส่องแสงและทอดเงาบนไหล่เขา ตัวละครขึ้นเครื่องบินจากยอดเขา บินผ่านเมฆพร้อมนกห้าตัวไปยังเกาะลอย แล้วเดินขึ้นยานอวกาศและนั่งในห้องนักบินขณะยานลอยขึ้นผ่านดาวเคราะห์ มีดาวหางตกช้า ๆ บริเวณด้านข้าง แทนการเดินทางของการเป็นโปรแกรมเมอร์">
       {failed && <div className="world-fallback"><span>△</span><p>โลกของการเรียนรู้ไม่มีที่สิ้นสุด</p><small>อุปกรณ์นี้แสดงฉากแบบเรียบง่าย</small></div>}
     </div>
     {!failed && <div className="skill-overlay" aria-hidden="true">

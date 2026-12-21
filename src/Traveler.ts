@@ -49,8 +49,8 @@ export function createTraveler(materials: Map<string, THREE.Material>) {
   }
   type Outfit = TravelerStage | 'astronaut';
   const looks = {
-    student: { jacket: '#f5f3e9', trousers: '#29323f', bag: '#344963', shoe: '#343739', tie: false },
-    worker: { jacket: '#8eafc7', trousers: '#49535e', bag: '#526272', shoe: '#795945', tie: false },
+    student: { jacket: '#233044', trousers: '#29323f', bag: '#344963', shoe: '#343739', tie: false },
+    worker: { jacket: '#20716e', trousers: '#49535e', bag: '#526272', shoe: '#795945', tie: false },
     professional: { jacket: '#293d53', trousers: '#293d53', bag: '#38424d', shoe: '#343032', tie: true },
     astronaut: { jacket: '#dae1da', trousers: '#dae1da', bag: '#b7c8d0', shoe: '#d5dfdd', tie: false },
   } as const;
@@ -89,7 +89,22 @@ export function createTraveler(materials: Map<string, THREE.Material>) {
       }
     }
     for (const side of [-1, 1]) torso.add(new THREE.BoxGeometry(0.047, 0.066, 0.014).rotateZ(side * 0.5), outfit === 'professional' ? '#f2f2e9' : look.jacket, [side * 0.031, 0.676, 0.09]);
-    if (outfit === 'student') for (const side of [-1, 1]) torso.add(new THREE.BoxGeometry(0.027, 0.24, 0.015).rotateZ(side * -0.08), '#344963', [side * 0.112, 0.559, 0.085]);
+    if (outfit === 'student') {
+      // A dark printed overshirt, leather camera sling and silver compact camera.
+      for (const side of [-1, 1]) {
+        for (let n = 0; n < 5; n++) {
+          const x = side * (n % 2 ? .055 : .094);
+          torso.add(new THREE.OctahedronGeometry(.021).rotateZ(side * .55), ['#d67550','#f3cd87','#8ea890'][n % 3],
+            [x,.435+n*.048,.091], [.6,1.12,.24]);
+        }
+        torso.add(new THREE.BoxGeometry(.017,.223,.012).rotateZ(-side*.31), '#ac683b', [side*.069,.603,.107]);
+      }
+      torso.add(new THREE.BoxGeometry(.178,.106,.059), '#1a2730', [0,.502,.132]);
+      torso.add(new THREE.BoxGeometry(.18,.027,.061), '#d8dcd4', [0,.553,.132]);
+      torso.add(new THREE.BoxGeometry(.045,.023,.042), '#2e4041', [-.033,.575,.13]);
+      for (const [r,z,c] of [[.052,.175,'#adb7bb'],[.044,.194,'#112736'],[.025,.201,'#428291']] as const)
+        torso.add(new THREE.CylinderGeometry(r,r,.024,12).rotateX(Math.PI/2), c, [.009,.502,z]);
+    }
     return torso.geometry();
   });
   const jacket = wardrobeMesh(body, 'traveler-jacket', jackets.student, shirt);
@@ -114,21 +129,25 @@ export function createTraveler(materials: Map<string, THREE.Material>) {
     face.add(sphere(0.006, 6, 4), '#302c28', [side * 0.039, 0.034, 0.094]);
     face.add(new THREE.BoxGeometry(0.031, 0.007, 0.008).rotateZ(side * 0.1), '#45352d', [side * 0.04, 0.057, 0.084]);
   }
-  face.add(new THREE.BoxGeometry(0.035, 0.006, 0.006), '#986952', [0, -0.035, 0.091]);
+  // Dark oval frames and a thin bridge follow the brow line in the portrait.
+  for (const side of [-1, 1]) {
+    face.add(new THREE.TorusGeometry(.037,.0048,4,16).rotateY(side*.18), '#141e26', [side*.043,.03,.1], [1.12,.88,1]);
+    face.add(new THREE.BoxGeometry(.006,.008,.101).rotateY(-side*.12), '#182332', [side*.089,.041,.045]);
+    face.add(new THREE.BoxGeometry(.019,.005,.004).rotateZ(side*.32), '#935440', [side*.014,-.031,.091]);
+  }
+  face.add(new THREE.BoxGeometry(.027,.006,.006), '#17222e', [0,.035,.104]);
+  face.add(new THREE.BoxGeometry(.021,.006,.005), '#935440', [0,-.034,.092]);
   face.finish();
   const haircuts = variants(outfit => {
     const hair = batch(head, 'traveler-hair');
-    hair.add(new THREE.SphereGeometry(0.109, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), '#302923', [0, 0.055, -0.016], [0.97, 0.88, 1.06]);
-    const student = outfit === 'student';
-    for (let lock = 0; lock < 3; lock++) hair.add(sphere(0.043, 10, 6).rotateZ(student ? 0.2 - lock * 0.2 : -0.3), '#3c302b', [-0.041 + lock * 0.035, student ? 0.12 + (lock % 2) * 0.015 : 0.118, 0.035], [1.18, student ? 0.64 : 0.37, 0.85]);
-    if (outfit === 'worker') {
-      // Shoulder-length hair follows the head, with an open face and tapered side locks.
-      // Merge into the cached haircut so longer hair adds no draw calls or animation work.
-      hair.add(sphere(1, 12, 10), '#302923', [0, -0.022, -0.079], [0.108, 0.174, 0.048]);
-      for (const side of [-1, 1]) {
-        hair.add(sphere(1, 10, 8).rotateZ(side * -0.08), '#302923', [side * 0.094, -0.033, -0.026], [0.032, 0.15, 0.043]);
-        hair.add(sphere(1, 8, 6), '#3c302b', [side * 0.108, -0.056, 0.003], [0.012, 0.12, 0.02]);
-      }
+    hair.add(new THREE.SphereGeometry(.113,16,9,0,Math.PI*2,0,Math.PI*.56), '#151b23', [0,.055,-.015], [1,.91,1.1]);
+    hair.add(sphere(1,10,8), '#191d26', [0,.029,-.061], [.103,.108,.063]);
+    for (const side of [-1,1])
+      hair.add(sphere(1,8,5), '#141921', [side*.091,.053,-.007], [.019,.052,.049]);
+    for (let i=0; i<5; i++) {
+      const x = (i-2)*.036;
+      hair.add(sphere(.042,8,5).rotateZ(.45-i*.025), i%2 ? '#1b2029' : '#242732',
+        [x,.108+Math.cos(i)*.007,.061-Math.abs(x)*.2], [.87,outfit === 'professional' ? .84 : 1.14,.91]);
     }
     return hair.geometry();
   });
@@ -203,6 +222,8 @@ export function createTraveler(materials: Map<string, THREE.Material>) {
         knees[i].rotation.x = (0.1 + Math.max(0, -Math.sin(phase)) * 0.95 * amplitude) * (1 - seat) + seat * 1.2;
         elbows[i].rotation.x = (-0.35 - amplitude * 0.55) * (1 - seat) - seat * 0.7;
       }
+      head.scale.setScalar(1.28 - .28 * seat);
+      head.position.y = .834 - .024 * seat;
       head.rotation.x = -0.045 * seat;
       head.rotation.y = Math.sin(stride * 0.5) * amplitude * 0.045 * (1 - seat);
       traveler.stage = travelerStageAtAltitude(altitude);

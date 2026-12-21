@@ -272,7 +272,7 @@ export default function App() {
       <div className="atmo atmo-sky"><i className="rays" /><i className="cirrus" /><i className="jet" /><i className="cloud-far" /><i className="balloon b1" /><i className="balloon b2" /><i className="balloon b3" /><i className="cloud-sea" /></div>
       <div className="atmo atmo-space"><i className="twinkle" /><i className="twinkle late" /></div>
     </div>
-    <Suspense fallback={<div className="journey-stage scene-loading" aria-hidden="true">กำลังสร้างโลกเล็ก ๆ ...</div>}><Journey paused={paused} spot={spot} pulse={pulse} onChapter={onChapter} onProgress={onProgress} onFallback={onFallback} /></Suspense>
+    <Suspense fallback={<div className="journey-stage scene-loading" aria-hidden="true"></div>}><Journey paused={paused} spot={spot} pulse={pulse} onChapter={onChapter} onProgress={onProgress} onFallback={onFallback} /></Suspense>
     {/* What the traveller passes through between chapters, in front of the scene and behind the page content:
         a band of mist on the climb, a cloud bank on the way to the sky, the edge of the atmosphere before space. */}
     <div className="journey-veil" aria-hidden="true"><i className="veil-mist" /><i className="veil-cloud" /><i className="veil-limb" /><i className="veil-flash" /></div>
@@ -320,6 +320,7 @@ export default function App() {
         <div className="hero-stage">
           <div className="hero-layout">
             <div className="hero-copy">
+              {!simple && <div className="studio-byline"><img src={photos.portrait} alt="สุเทพ จันทวี" width="44" height="44" /><span>SUTHEP JANTAWEE<small>01 / 04 · BASE CAMP</small></span></div>}
               <span className="opportunity-pill"><span className="status-dot" /> พร้อมเปิดรับโอกาสร่วมงานใหม่</span>
               <h1>สุเทพ จันทวี<span>Full Stack Developer</span></h1>
               <p className="hero-description">จากโค้ดบรรทัดแรก สู่เว็บ แอป และระบบที่ใช้งานได้จริง</p>
@@ -335,14 +336,14 @@ export default function App() {
               </div>
               <div className="hero-shortcuts">{social}<a href="#toolkit">เริ่มเดินทาง <ArrowDown size={15} /></a></div>
             </div>
-            <figure className="hero-portrait">
+            <figure className="hero-portrait" aria-label="สตูดิโอของสุเทพกลางป่าสน">
               <span className="portrait-glow" aria-hidden="true" />
               <img src={photos.portrait} alt="สุเทพ จันทวี สวมแว่นตาและถือกล้องถ่ายรูป" width={1054} height={1200} fetchPriority="high" decoding="async" />
             </figure>
           </div>
         </div>
         {!simple && <>
-          <div className="landscape-window" aria-hidden="true" />
+          <div className="landscape-window" aria-hidden="true"><span className="trail-cue"><ArrowDown size={15} /> ตามเส้นทางขึ้นเขา</span></div>
           <div className="hero-bottom">{legend(0)}</div>
         </>}
         <div className="climb-note" id="toolkit">

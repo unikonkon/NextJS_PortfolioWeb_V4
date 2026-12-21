@@ -69,6 +69,15 @@ test('detailed scenery stays within a draw budget and stops rendering when pause
   await page.goto('/');
   await expect(page.locator('canvas')).toBeVisible({ timeout: 45000 });
   await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('.journey-stage')).toHaveClass(/studio-shot/);
+  const intro = await page.locator('canvas').evaluate(node => {
+    const canvas = node as HTMLCanvasElement & { journeyDiagnostics: { models: boolean; triangles: number; calls: number } };
+    return { ...canvas.journeyDiagnostics, pixels: canvas.width * canvas.height };
+  });
+  expect(intro.models).toBe(true);
+  expect(intro.calls).toBeLessThan(24);
+  expect(intro.triangles).toBeLessThan(14000);
+  expect(intro.pixels).toBeLessThanOrEqual(testInfo.project.name === 'mobile' ? 1200000 : 2400000);
   const results = [];
   for (const [name, previous, next, fraction] of [['ground', 'ground', 'mountain', 0], ['mountain', 'ground', 'mountain', 0.86], ['sky', 'mountain', 'sky', 0.63], ['space', 'sky', 'space', 0.98]] as const) {
     await page.evaluate(({ previous, next, fraction, name }) => {

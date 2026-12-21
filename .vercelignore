@@ -8,6 +8,7 @@ public/image1.jpg
 public/next.svg
 
 # Local-only files
+docs/expedition/
 test-results
 playwright-report
 dist
